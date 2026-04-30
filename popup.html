@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Lost Auto Refresh</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Auto Refresh</h1>
+            <p class="subtitle">Connection Lost Detector</p>
+        </div>
+
+        <div class="status">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <span id="statusText">Status: Loading...</span>
+        </div>
+
+        <div class="controls">
+            <button id="toggleBtn" class="btn btn-primary">Enable Auto Refresh</button>
+            <button id="refreshNowBtn" class="btn btn-secondary">Refresh Now</button>
+            <button id="checkErrorBtn" class="btn btn-secondary">Check for Error</button>
+        </div>
+
+        <div class="settings">
+            <h3>Settings</h3>
+            <div class="setting-item">
+                <label for="retryDelay">Retry Delay (ms):</label>
+                <input type="number" id="retryDelay" min="1000" max="30000" step="1000" value="3000">
+            </div>
+            <div class="setting-item">
+                <label for="maxRetries">Max Retries:</label>
+                <input type="number" id="maxRetries" min="1" max="20" value="5">
+            </div>
+            <button id="saveSettingsBtn" class="btn btn-small">Save Settings</button>
+        </div>
+
+        <div class="whitelist">
+            <h3>Whitelist Domains</h3>
+            <p class="whitelist-desc">Only refresh on these domains (leave empty to refresh all)</p>
+            <div class="whitelist-input-group">
+                <input type="text" id="domainInput" placeholder="e.g., mydlink.com" class="domain-input">
+                <button id="addDomainBtn" class="btn btn-small">Add</button>
+            </div>
+            <div id="whitelistContainer" class="whitelist-container"></div>
+        </div>
+
+        <div class="info">
+            <p><strong>How it works:</strong></p>
+            <ul>
+                <li>Monitors webpages for "Connection Lost" errors</li>
+                <li>Automatically refreshes the page when detected</li>
+                <li>Can be toggled on/off from this popup</li>
+                <li>Works across all tabs and websites</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
