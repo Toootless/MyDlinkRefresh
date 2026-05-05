@@ -63,11 +63,32 @@ function isUrlWhitelisted() {
   });
 }
 
+let isRefreshing = false;
+
 function attemptRefresh() {
+  if (isRefreshing) return;
+  isRefreshing = true;
+
   // Check if current URL is in whitelist
   isUrlWhitelisted().then((isWhitelisted) => {
     if (!isWhitelisted) {
       console.log('Current URL not in whitelist - skipping refresh');
+      isRefreshing = false;
+      return;
+    }
+
+    // Try to find and click a Reconnect button first
+    const buttons = Array.from(document.querySelectorAll('button, a, div[role="button"], span[role="button"]'));
+    const reconnectBtn = buttons.find(btn => btn.innerText && btn.innerText.toLowerCase().trim() === 'reconnect');
+    
+    if (reconnectBtn) {
+      console.log('Found Reconnect button, clicking it instead of refreshing page');
+      reconnectBtn.click();
+      
+      // Reset flag after some time in case the reconnection fails
+      setTimeout(() => {
+        isRefreshing = false;
+      }, 5000);
       return;
     }
 
@@ -78,6 +99,8 @@ function attemptRefresh() {
     }, (response) => {
       if (response?.success) {
         console.log('Page refresh initiated by Connection Lost Auto Refresh extension');
+      } else {
+        isRefreshing = false;
       }
     });
   });

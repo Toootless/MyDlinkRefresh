@@ -19,7 +19,7 @@ chrome.storage.local.get(['refreshConfig', 'whitelist'], (result) => {
   }
 });
 
-// Listen for messages from content scripts
+// Listen for all messages
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'refreshPage') {
     if (refreshConfig.enabled) {
@@ -27,19 +27,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       chrome.tabs.reload(sender.tab.id, () => {
         sendResponse({ success: true, message: 'Page refresh initiated' });
       });
+      return true; // Indicates asynchronous response
     } else {
       sendResponse({ success: false, message: 'Auto-refresh is disabled' });
     }
-  }
-});
-
-// Listen for messages from the popup
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'toggleAutoRefresh') {
+  } else if (request.action === 'toggleAutoRefresh') {
     refreshConfig.enabled = request.enabled;
     chrome.storage.local.set({ refreshConfig }, () => {
       sendResponse({ success: true, enabled: refreshConfig.enabled });
     });
+    return true; // Indicates asynchronous response
   } else if (request.action === 'getConfig') {
     sendResponse(refreshConfig);
   } else if (request.action === 'updateConfig') {
@@ -47,6 +44,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     chrome.storage.local.set({ refreshConfig }, () => {
       sendResponse({ success: true, config: refreshConfig });
     });
+    return true; // Indicates asynchronous response
   } else if (request.action === 'getWhitelist') {
     sendResponse({ whitelist: whitelist });
   } else if (request.action === 'updateWhitelist') {
@@ -54,5 +52,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     chrome.storage.local.set({ whitelist }, () => {
       sendResponse({ success: true, whitelist: whitelist });
     });
+    return true; // Indicates asynchronous response
   }
 });
