@@ -177,3 +177,17 @@ domainInput.addEventListener('keypress', (e) => {
     addDomain();
   }
 });
+
+
+// 8-Cam grid launcher (Samsung TV -> secondary -> single screen routing lives in background.js)
+const launchGridBtn = document.getElementById('launchGridBtn');
+const gridStatus = document.getElementById('gridStatus');
+
+launchGridBtn.addEventListener('click', () => {
+  launchGridBtn.disabled = true;
+  gridStatus.textContent = 'Opening grid (1.2 s between new windows)...';
+  chrome.runtime.sendMessage({ action: 'launchGrid' }, (response) => {
+    launchGridBtn.disabled = false;
+    gridStatus.textContent = response?.message || 'No response from background worker';
+  });
+});

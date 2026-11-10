@@ -44,6 +44,13 @@ A Chrome extension that automatically detects "Connection Lost" errors on webpag
    - **Refresh Now**: Manually refresh the current page
    - **Check for Error**: Scan the current page for connection errors
 
+### Badge Indicator
+
+The extension icon shows a badge to indicate its status:
+- **✓ (Green)** - Auto-refresh is enabled and monitoring
+- **! (Red)** - Connection Lost error detected and page is refreshing (appears for 3 seconds)
+- **OFF (Gray)** - Auto-refresh is disabled
+
 ### Settings
 
 Configure in the popup:

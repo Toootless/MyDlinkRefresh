@@ -1,19 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Connection Lost Auto Refresh",
-  "version": "1.0.0",
-  "description": "Automatically refreshes webpages when a 'Connection Lost' error is detected",
+  "version": "1.1.0",
+  "description": "Auto-refreshes mydlink camera feeds on 'Connection Lost' and tiles the 8-camera grid onto the Samsung TV (or the best available display).",
   "permissions": [
+    "storage",
+    "system.display",
     "scripting",
-    "tabs",
-    "storage"
+    "tabs"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "*://*.mydlink.com/*"
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Connection Lost Auto Refresh"
+    "default_title": "Launch / Align 8-Cam Grid"
   },
   "background": {
     "service_worker": "background.js"
@@ -21,12 +22,12 @@
   "content_scripts": [
     {
       "matches": [
-        "<all_urls>"
+        "*://*.mydlink.com/*"
       ],
       "js": [
         "content.js"
       ],
-      "run_at": "document_idle",
+      "run_at": "document_start",
       "all_frames": true
     }
   ]

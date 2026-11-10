@@ -26,6 +26,7 @@ This is a Chrome extension project that detects "Connection Lost" errors on webp
 - **Automatic Error Detection**: Monitors webpages for "Connection Lost" messages
 - **Auto Refresh**: Automatically refreshes detected error pages
 - **Whitelist Support**: Only refresh on specific domains (e.g., mydlink.com)
+- **Badge Indicator**: Visual status on extension icon (✓ enabled, ! error detected, OFF disabled)
 - **Toggle Control**: Enable/disable auto-refresh from popup
 - **Manual Controls**: Manual refresh button and error checking
 - **Configurable Settings**: Adjust retry delays and maximum retries
