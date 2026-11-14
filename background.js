@@ -168,10 +168,40 @@ async function launchOrAlignGrid() {
   }
 }
 
+async function closeGridWindows() {
+  const existing = await findExistingWindows();
+  const winIds = new Set(existing.values());
+
+  // Also catch any popup window still on mydlink.com/singleView
+  const popups = await chrome.windows.getAll({ populate: true, windowTypes: ['popup'] });
+  for (const w of popups) {
+    const tab = w.tabs && w.tabs[0];
+    const url = ((tab && (tab.url || tab.pendingUrl)) || '').toLowerCase();
+    if (url.includes('mydlink.com/singleview')) {
+      winIds.add(w.id);
+    }
+  }
+
+  let closed = 0;
+  for (const winId of winIds) {
+    try {
+      await chrome.windows.remove(winId);
+      closed++;
+    } catch (e) {
+      console.warn(`[Grid] Failed to close window ${winId}:`, e);
+    }
+  }
+  await chrome.storage.local.remove(GRID_WINDOWS_KEY);
+  return { success: true, closed, message: `Closed ${closed} camera window(s)` };
+}
+
 // Listen for all messages
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'launchGrid') {
     launchOrAlignGrid().then(sendResponse);
+    return true; // Indicates asynchronous response
+  } else if (request.action === 'closeGrid') {
+    closeGridWindows().then(sendResponse);
     return true; // Indicates asynchronous response
   } else if (request.action === 'refreshPage') {
     if (refreshConfig.enabled) {

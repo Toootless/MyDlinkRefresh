@@ -16,6 +16,17 @@ let whitelist = [];
 document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
   loadWhitelist();
+
+  const auto = new URLSearchParams(window.location.search).get('auto');
+  if (auto === 'launch') {
+    triggerLaunchGrid();
+    setTimeout(() => window.close(), 1500);
+  } else if (auto === 'close') {
+    gridStatus.textContent = 'Closing camera grid...';
+    chrome.runtime.sendMessage({ action: 'closeGrid' }, () => {
+      window.close();
+    });
+  }
 });
 
 function loadConfig() {
@@ -183,7 +194,7 @@ domainInput.addEventListener('keypress', (e) => {
 const launchGridBtn = document.getElementById('launchGridBtn');
 const gridStatus = document.getElementById('gridStatus');
 
-launchGridBtn.addEventListener('click', () => {
+function triggerLaunchGrid() {
   launchGridBtn.disabled = true;
   gridStatus.textContent = 'Opening grid (1.2 s between new windows)...';
   chrome.runtime.sendMessage({ action: 'launchGrid' }, (response) => {
@@ -194,4 +205,6 @@ launchGridBtn.addEventListener('click', () => {
     }
     gridStatus.textContent = response?.message || 'No response from background worker';
   });
-});
+}
+
+launchGridBtn.addEventListener('click', triggerLaunchGrid);
