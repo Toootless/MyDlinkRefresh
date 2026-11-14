@@ -62,31 +62,32 @@ let gridBusy = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const cameraUrl = (cam) => `https://www.mydlink.com/singleView?no=${cam.id}&model=${cam.model}`;
 
-// Display selection priority: Samsung TV -> secondary monitor -> primary/only screen.
+// Display selection priority: Samsung TV -> 34" Samsung Ultrawide (S34J55) -> other secondary (< 3.0 aspect) -> displays[0].
 async function pickTargetDisplay() {
   const displays = await chrome.system.display.getInfo();
   if (!displays.length) throw new Error('No displays detected');
 
-  // The Odyssey G95NC (32:9) and S34J55x (21:9) are also Samsung panels, so require
-  // the name match, exclude both by model string, and require a standard (<2:1) aspect
-  // ratio. The TV (SAM7504, "SAMSUNG", 16:9-ish) is the only display that passes all three.
+  // 1) Samsung TV: name includes "samsung", excludes ultrawides/Odyssey, aspect < 2.0.
   const EXCLUDED_MODELS = ['odyssey', 'g95nc', 's34j55'];
-  const samsung = displays.find((d) => {
+  const samsungTv = displays.find((d) => {
     const name = (d.name || '').toLowerCase();
     return name.includes('samsung') &&
       !EXCLUDED_MODELS.some((m) => name.includes(m)) &&
       (d.bounds.width / d.bounds.height) < 2.0;
   });
-  if (samsung) return { display: samsung, reason: 'Samsung TV' };
+  if (samsungTv) return { display: samsungTv, reason: 'Samsung TV' };
 
-  // Fallback: Skip the 32:9 Odyssey monitor (< 3.0 aspect ratio), or default to displays[0]
-  let targetDisplay = displays.find(d => !d.isPrimary && (d.bounds.width / d.bounds.height) < 3.0);
-  let reason = 'secondary monitor (< 3.0 aspect ratio)';
-  if (!targetDisplay) {
-    targetDisplay = displays[0];
-    reason = displays.length > 1 ? 'primary display (fallback)' : 'single screen (WFH)';
-  }
-  return { display: targetDisplay, reason };
+  // 2) 34" Samsung Ultrawide fallback (S34J55).
+  const s34j55 = displays.find((d) => (d.name || '').toLowerCase().includes('s34j55'));
+  if (s34j55) return { display: s34j55, reason: '34" Samsung Ultrawide (S34J55)' };
+
+  // 3) Other secondary display (< 3.0 aspect ratio, skips the 57" Odyssey).
+  const secondary = displays.find((d) => !d.isPrimary && (d.bounds.width / d.bounds.height) < 3.0);
+  if (secondary) return { display: secondary, reason: 'secondary monitor (< 3.0 aspect ratio)' };
+
+  // 4) Single-screen / WFH fallback.
+  const reason = displays.length > 1 ? 'primary display (fallback)' : 'single screen (WFH)';
+  return { display: displays[0], reason };
 }
 
 // Find already-open grid windows so a re-run re-snaps instead of duplicating.
