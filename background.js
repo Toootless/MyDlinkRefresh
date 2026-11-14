@@ -102,7 +102,8 @@ async function findExistingWindows() {
   }
   // 2) Any popup currently showing a camera URL.
   for (const w of windows) {
-    const url = (w.tabs && w.tabs[0] && w.tabs[0].url) || '';
+    const tab = w.tabs && w.tabs[0];
+    const url = (tab && (tab.url || tab.pendingUrl)) || '';
     const m = url.match(/mydlink\.com\/.*[?&]no=(\d+)/i);
     if (m && !found.has(m[1])) found.set(m[1], w.id);
   }
@@ -112,16 +113,16 @@ async function findExistingWindows() {
 async function launchOrAlignGrid() {
   if (gridBusy) return { success: false, message: 'Grid launch already in progress' };
   gridBusy = true;
+  const map = {};
   try {
     const { display, reason } = await pickTargetDisplay();
     // workArea excludes the taskbar, so the bottom row is never clipped.
-    const b = display.workArea;
+    const b = display.workArea || display.bounds;
     const cellWidth = Math.floor(b.width / 4);
     const cellHeight = Math.floor(b.height / 2);
     console.log(`[Grid] Target: "${display.name}" via ${reason}`, b, `cell ${cellWidth}x${cellHeight}`);
 
     const existing = await findExistingWindows();
-    const map = {};
     let created = 0, moved = 0, needStagger = false;
 
     for (const cam of CAMERAS) {
@@ -152,7 +153,6 @@ async function launchOrAlignGrid() {
       needStagger = true;
     }
 
-    await chrome.storage.local.set({ [GRID_WINDOWS_KEY]: map });
     const message = `${display.name || 'Display'} (${reason}): ${created} opened, ${moved} re-snapped`;
     console.log('[Grid]', message);
     return { success: true, message, display: display.name, reason, created, moved };
@@ -160,6 +160,9 @@ async function launchOrAlignGrid() {
     console.error('[Grid] Failed:', e);
     return { success: false, message: String((e && e.message) || e) };
   } finally {
+    if (Object.keys(map).length > 0) {
+      await chrome.storage.local.set({ [GRID_WINDOWS_KEY]: map }).catch(() => {});
+    }
     gridBusy = false;
   }
 }

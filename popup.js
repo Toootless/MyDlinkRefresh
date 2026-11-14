@@ -188,6 +188,10 @@ launchGridBtn.addEventListener('click', () => {
   gridStatus.textContent = 'Opening grid (1.2 s between new windows)...';
   chrome.runtime.sendMessage({ action: 'launchGrid' }, (response) => {
     launchGridBtn.disabled = false;
+    if (chrome.runtime.lastError) {
+      gridStatus.textContent = `Error: ${chrome.runtime.lastError.message}`;
+      return;
+    }
     gridStatus.textContent = response?.message || 'No response from background worker';
   });
 });
