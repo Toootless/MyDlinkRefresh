@@ -45,14 +45,14 @@ function resetBadge() {
 
 // Exact slot roster. row/col define the 4x2 cell.
 const CAMERAS = [
-  { slot: 1, name: 'Family Room',     id: '53709444', model: 'DCS-8526LH', row: 0, col: 0 },
-  { slot: 2, name: "Mom's Room",      id: '53709041', model: 'DCS-8526LH', row: 0, col: 1 },
-  { slot: 3, name: 'BY (Backyard)',   id: '50539783', model: 'DCS-8630LH', row: 0, col: 2 },
-  { slot: 4, name: 'Shed',            id: '38190188', model: 'DCS-8300LH', row: 0, col: 3 },
-  { slot: 5, name: 'J&T Room',        id: '51555381', model: 'DCS-8302LH', row: 1, col: 0 },
-  { slot: 6, name: 'Living Room',     id: '53708489', model: 'DCS-8526LH', row: 1, col: 1 },
-  { slot: 7, name: 'Driveway',        id: '50539785', model: 'DCS-8630LH', row: 1, col: 2 },
-  { slot: 8, name: 'FY (Front Yard)', id: '51597146', model: 'DCS-8630LH', row: 1, col: 3 }
+  { slot: 1, name: 'Family Room', id: '53709444', model: 'DCS-8526LH', row: 0, col: 0 },
+  { slot: 2, name: "Mom's Room",  id: '53709041', model: 'DCS-8526LH', row: 0, col: 1 },
+  { slot: 3, name: 'BY',          id: '50539783', model: 'DCS-8630LH', row: 0, col: 2 },
+  { slot: 4, name: 'Shed',        id: '38190188', model: 'DCS-8300LH', row: 0, col: 3 },
+  { slot: 5, name: 'J&T Room',    id: '51555381', model: 'DCS-8302LH', row: 1, col: 0 },
+  { slot: 6, name: 'Living Room', id: '53708489', model: 'DCS-8526LH', row: 1, col: 1 },
+  { slot: 7, name: 'Driveway',    id: '50539785', model: 'DCS-8630LH', row: 1, col: 2 },
+  { slot: 8, name: 'FY',          id: '51597146', model: 'DCS-8630LH', row: 1, col: 3 }
 ];
 
 const LAUNCH_STAGGER_MS = 1200; // lets mydlink session cookies settle between new windows
@@ -62,27 +62,35 @@ let gridBusy = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const cameraUrl = (cam) => `https://www.mydlink.com/singleView?no=${cam.id}&model=${cam.model}`;
 
-// Display selection priority: Samsung TV -> 34" Samsung Ultrawide (S34J55) -> other secondary (< 3.0 aspect) -> displays[0].
+// Display selection priority: Samsung TV -> 34" Ultrawide -> other secondary (< 3.0 aspect) -> displays[0].
 async function pickTargetDisplay() {
   const displays = await chrome.system.display.getInfo();
   if (!displays.length) throw new Error('No displays detected');
 
-  // 1) Samsung TV: name includes "samsung", excludes ultrawides/Odyssey, aspect < 2.0.
+  const aspect = (d) => d.bounds.width / d.bounds.height;
   const EXCLUDED_MODELS = ['odyssey', 'g95nc', 's34j55'];
+
+  // 1) Samsung TV: name match (excluding ultrawides/Odyssey) OR secondary 16:9 >= 1920px wide.
   const samsungTv = displays.find((d) => {
     const name = (d.name || '').toLowerCase();
-    return name.includes('samsung') &&
-      !EXCLUDED_MODELS.some((m) => name.includes(m)) &&
-      (d.bounds.width / d.bounds.height) < 2.0;
+    const r = aspect(d);
+    const nameMatch = (name.includes('samsung') || name.includes('sam7504')) &&
+      !EXCLUDED_MODELS.some((m) => name.includes(m));
+    const geomMatch = !d.isPrimary && r >= 1.70 && r <= 1.95 && d.bounds.width >= 1920;
+    return nameMatch || geomMatch;
   });
   if (samsungTv) return { display: samsungTv, reason: 'Samsung TV' };
 
-  // 2) 34" Samsung Ultrawide fallback (S34J55).
-  const s34j55 = displays.find((d) => (d.name || '').toLowerCase().includes('s34j55'));
+  // 2) 34" Samsung Ultrawide fallback (name includes s34j55 or secondary 21:9 aspect 2.2..2.6).
+  const s34j55 = displays.find((d) => {
+    const name = (d.name || '').toLowerCase();
+    const r = aspect(d);
+    return name.includes('s34j55') || (!d.isPrimary && r > 2.2 && r < 2.6);
+  });
   if (s34j55) return { display: s34j55, reason: '34" Samsung Ultrawide (S34J55)' };
 
   // 3) Other secondary display (< 3.0 aspect ratio, skips the 57" Odyssey).
-  const secondary = displays.find((d) => !d.isPrimary && (d.bounds.width / d.bounds.height) < 3.0);
+  const secondary = displays.find((d) => !d.isPrimary && aspect(d) < 3.0);
   if (secondary) return { display: secondary, reason: 'secondary monitor (< 3.0 aspect ratio)' };
 
   // 4) Single-screen / WFH fallback.
