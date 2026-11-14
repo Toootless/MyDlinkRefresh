@@ -33,7 +33,7 @@
     const matchedPhrase = ERROR_PHRASES.find(phrase => pageText.includes(phrase));
 
     if (matchedPhrase) {
-      console.warn(`[MyDlink AutoRefresh] Detected "${matchedPhrase}". Refreshing page in 3 seconds...`);
+      console.log(`[MyDlink AutoRefresh] Detected "${matchedPhrase}". Refreshing page in 3 seconds...`);
       sessionStorage.setItem('last_mydlink_refresh', Date.now().toString());
 
       setTimeout(() => {

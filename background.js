@@ -46,13 +46,13 @@ function resetBadge() {
 // Exact slot roster. row/col define the 4x2 cell.
 const CAMERAS = [
   { slot: 1, name: 'Family Room', id: '53709444', model: 'DCS-8526LH', row: 0, col: 0 },
-  { slot: 2, name: "Mom's Room",  id: '53709041', model: 'DCS-8526LH', row: 0, col: 1 },
-  { slot: 3, name: 'BY',          id: '50539783', model: 'DCS-8630LH', row: 0, col: 2 },
-  { slot: 4, name: 'Shed',        id: '38190188', model: 'DCS-8300LH', row: 0, col: 3 },
-  { slot: 5, name: 'J&T Room',    id: '51555381', model: 'DCS-8302LH', row: 1, col: 0 },
-  { slot: 6, name: 'Living Room', id: '53708489', model: 'DCS-8526LH', row: 1, col: 1 },
-  { slot: 7, name: 'Driveway',    id: '50539785', model: 'DCS-8630LH', row: 1, col: 2 },
-  { slot: 8, name: 'FY',          id: '51597146', model: 'DCS-8630LH', row: 1, col: 3 }
+  { slot: 2, name: "Mom's Room",  id: '38190188', model: 'DCS-8300LH', row: 0, col: 1 },
+  { slot: 3, name: 'BY',          id: '51597146', model: 'DCS-8630LH', row: 0, col: 2 },
+  { slot: 4, name: 'Shed',        id: '51574537', model: 'DCS-8302LH', row: 0, col: 3 },
+  { slot: 5, name: 'J&T Room',    id: '37405156', model: 'DCS-8000LH', row: 1, col: 0 },
+  { slot: 6, name: 'Living Room', id: '53709041', model: 'DCS-8526LH', row: 1, col: 1 },
+  { slot: 7, name: 'Driveway',    id: '50539783', model: 'DCS-8630LH', row: 1, col: 2 },
+  { slot: 8, name: 'FY',          id: '50539785', model: 'DCS-8630LH', row: 1, col: 3 }
 ];
 
 const LAUNCH_STAGGER_MS = 1200; // lets mydlink session cookies settle between new windows
